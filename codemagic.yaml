@@ -1,0 +1,35 @@
+# Builds the LiftLine iPhone app on Codemagic's Mac (free: 500 Mac minutes a month).
+# Result: LiftLine.ipa under "Artifacts" on the build page.
+# Unsigned here; Sideloadly signs it with your Apple ID when it installs it.
+workflows:
+  liftline-ios:
+    name: LiftLine iPhone app
+    instance_type: mac_mini_m2
+    max_build_duration: 60
+    environment:
+      xcode: latest
+      node: 22
+    scripts:
+      - name: Install Capacitor and the Bluetooth plugin
+        script: |
+          cd LiftLine-iPhone-GitHub
+          npm ci
+      - name: Copy the LiftLine screens into the iPhone project
+        script: |
+          cd LiftLine-iPhone-GitHub
+          npx cap sync ios
+      - name: Build the app (unsigned) and package LiftLine.ipa
+        script: |
+          cd LiftLine-iPhone-GitHub
+          xcodebuild -version
+          xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release \
+            -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
+            build
+          mkdir -p Payload
+          cp -R build/Build/Products/Release-iphoneos/App.app Payload/
+          zip -qry LiftLine.ipa Payload
+          ls -lh LiftLine.ipa
+          cp LiftLine.ipa "$CM_EXPORT_DIR/"
+    artifacts:
+      - LiftLine-iPhone-GitHub/LiftLine.ipa
