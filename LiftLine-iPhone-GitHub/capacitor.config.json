@@ -1,0 +1,11 @@
+{
+  "appId": "com.liftline.table",
+  "appName": "LiftLine",
+  "webDir": "www",
+  "backgroundColor": "#F3EFEA",
+  "ios": {
+    "contentInset": "never",
+    "backgroundColor": "#F3EFEA",
+    "scrollEnabled": false
+  }
+}

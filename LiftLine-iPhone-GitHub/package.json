@@ -1,0 +1,13 @@
+{
+  "name": "liftline",
+  "version": "1.0.0",
+  "private": true,
+  "description": "LiftLine smart side table - iPhone app",
+  "dependencies": {
+    "@capacitor-community/bluetooth-le": "8.4.0",
+    "@capacitor/cli": "8.6.3",
+    "@capacitor/core": "8.6.3",
+    "@capacitor/haptics": "8.0.2",
+    "@capacitor/ios": "8.6.3"
+  }
+}

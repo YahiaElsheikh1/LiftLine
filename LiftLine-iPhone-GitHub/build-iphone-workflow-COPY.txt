@@ -1,0 +1,52 @@
+# Builds the LiftLine iPhone app on a Mac in GitHub's cloud.
+# Result: "LiftLine-iPhone-app" under Artifacts on the run's page (contains LiftLine.ipa).
+# The app is unsigned here; Sideloadly signs it with your Apple ID when it installs it.
+name: Build iPhone app
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-26
+    timeout-minutes: 40
+    steps:
+      - name: Get the project
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install Capacitor and the Bluetooth plugin
+        run: npm ci
+
+      - name: Copy the LiftLine screens into the iPhone project
+        run: npx cap sync ios
+
+      - name: Show Xcode version
+        run: xcodebuild -version
+
+      - name: Build the app (unsigned)
+        run: |
+          xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release \
+            -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
+            build
+
+      - name: Package LiftLine.ipa
+        run: |
+          mkdir -p Payload
+          cp -R build/Build/Products/Release-iphoneos/App.app Payload/
+          zip -qry LiftLine.ipa Payload
+          ls -lh LiftLine.ipa
+
+      - name: Save LiftLine.ipa
+        uses: actions/upload-artifact@v4
+        with:
+          name: LiftLine-iPhone-app
+          path: LiftLine.ipa
+          retention-days: 30
